@@ -224,7 +224,7 @@ locationBtn.addEventListener("click", () => {
         );
       }
     },
-    { timeout: 10000, maximumAge: 60000 }, // timeout 10s, cache vị trí 1 phút
+    { timeout: 15000, maximumAge: 0, enableHighAccuracy: false }, // timeout 10s, cache vị trí 1 phút
   );
 });
 
