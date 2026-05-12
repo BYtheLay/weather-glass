@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WeatherGlass</title>
+    <link rel="stylesheet" href="style.css" />
+    <!-- Google Fonts: Nunito (body) + Bebas Neue (display temperature) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@300;400;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-clear">
+    <!-- ══════════════════════════════════════════
+       BACKGROUND LAYER (đổi class qua JS ở GĐ 3)
+       Class options: bg-clear | bg-rain | bg-clouds | bg-snow | bg-thunderstorm | bg-night
+  ══════════════════════════════════════════ -->
+    <div class="bg-overlay"></div>
+
+    <!-- ══════════════════════════════════════════
+       MAIN CONTAINER
+  ══════════════════════════════════════════ -->
+    <main class="app-container">
+      <!-- ── SEARCH BAR ── -->
+      <div class="glass search-wrapper">
+        <span class="search-icon">🔍</span>
+        <input
+          type="text"
+          id="city-input"
+          class="search-input"
+          placeholder="Tìm thành phố... (vd: Hanoi, Tokyo)"
+          autocomplete="off"
+        />
+        <button id="search-btn" class="search-btn" aria-label="Search">
+          <span>Tìm</span>
+        </button>
+        <!-- Nút lấy vị trí hiện tại -->
+        <button
+          id="location-btn"
+          class="location-btn"
+          aria-label="Dùng vị trí hiện tại"
+          title="Dùng vị trí hiện tại"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="12" cy="12" r="3" />
+            <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+            <path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" fill="none" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- ── ERROR MESSAGE (ẩn mặc định) ── -->
+      <div id="error-msg" class="error-msg hidden">
+        ⚠️ Không tìm thấy thành phố. Vui lòng thử lại.
+      </div>
+
+      <!-- ══════════════════════════════════════════
+         WEATHER CARD — MAIN INFO
+    ══════════════════════════════════════════ -->
+      <div class="glass main-card" id="weather-card">
+        <!-- City & Date -->
+        <div class="city-header">
+          <h1 class="city-name" id="city-name">Hà Nội</h1>
+          <p class="city-date" id="city-date">Thứ Ba, 13 tháng 5, 2025</p>
+        </div>
+
+        <!-- Temperature + Icon -->
+        <div class="temp-row">
+          <div class="temp-block">
+            <span class="temp-value" id="temp-value">32</span>
+            <span class="temp-unit">°C</span>
+          </div>
+          <div class="weather-icon-block">
+            <!-- Icon từ OpenWeatherMap sẽ được đặt vào đây bằng JS -->
+            <img
+              class="weather-icon"
+              id="weather-icon"
+              src="https://openweathermap.org/img/wn/01d@2x.png"
+              alt="Sunny"
+            />
+            <p class="weather-desc" id="weather-desc">Trời nắng đẹp</p>
+          </div>
+        </div>
+
+        <!-- Divider -->
+        <hr class="glass-divider" />
+
+        <!-- ── DETAILS GRID ── -->
+        <div class="details-grid">
+          <div class="detail-item">
+            <span class="detail-icon">🌡️</span>
+            <div class="detail-text">
+              <span class="detail-label">Cảm giác như</span>
+              <span class="detail-value" id="feels-like">30°C</span>
+            </div>
+          </div>
+
+          <div class="detail-item">
+            <span class="detail-icon">💧</span>
+            <div class="detail-text">
+              <span class="detail-label">Độ ẩm</span>
+              <span class="detail-value" id="humidity">72%</span>
+            </div>
+          </div>
+
+          <div class="detail-item">
+            <span class="detail-icon">💨</span>
+            <div class="detail-text">
+              <span class="detail-label">Tốc độ gió</span>
+              <span class="detail-value" id="wind-speed">15 km/h</span>
+            </div>
+          </div>
+
+          <div class="detail-item">
+            <span class="detail-icon">🔵</span>
+            <div class="detail-text">
+              <span class="detail-label">Áp suất</span>
+              <span class="detail-value" id="pressure">1012 hPa</span>
+            </div>
+          </div>
+
+          <div class="detail-item">
+            <span class="detail-icon">👁️</span>
+            <div class="detail-text">
+              <span class="detail-label">Tầm nhìn</span>
+              <span class="detail-value" id="visibility">10 km</span>
+            </div>
+          </div>
+
+          <div class="detail-item">
+            <span class="detail-icon">☁️</span>
+            <div class="detail-text">
+              <span class="detail-label">Mây che phủ</span>
+              <span class="detail-value" id="clouds">20%</span>
+            </div>
+          </div>
+        </div>
+        <!-- /details-grid -->
+
+        <!-- ── SUNRISE / SUNSET ── -->
+        <div class="sun-row">
+          <div class="sun-item">
+            <span>🌅</span>
+            <div>
+              <span class="detail-label">Bình minh</span>
+              <span class="detail-value" id="sunrise">05:24</span>
+            </div>
+          </div>
+          <div class="sun-divider"></div>
+          <div class="sun-item">
+            <span>🌇</span>
+            <div>
+              <span class="detail-label">Hoàng hôn</span>
+              <span class="detail-value" id="sunset">18:47</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- /main-card -->
+
+      <!-- ══════════════════════════════════════════
+         AQI CARD — Chất lượng không khí
+    ══════════════════════════════════════════ -->
+      <div class="glass aqi-card" id="aqi-card">
+        <div class="aqi-header">
+          <span class="aqi-title">🌬️ Chất lượng không khí</span>
+          <span class="aqi-badge" id="aqi-badge">--</span>
+        </div>
+        <div class="aqi-body">
+          <div class="aqi-index-block">
+            <span class="aqi-number" id="aqi-number">-</span>
+            <span class="aqi-scale">/5</span>
+          </div>
+          <div class="aqi-detail-grid">
+            <div class="aqi-detail-item">
+              <span class="aqi-detail-label">PM2.5</span>
+              <span class="aqi-detail-value" id="aqi-pm25">-- μg/m³</span>
+            </div>
+            <div class="aqi-detail-item">
+              <span class="aqi-detail-label">PM10</span>
+              <span class="aqi-detail-value" id="aqi-pm10">-- μg/m³</span>
+            </div>
+            <div class="aqi-detail-item">
+              <span class="aqi-detail-label">O₃</span>
+              <span class="aqi-detail-value" id="aqi-o3">-- μg/m³</span>
+            </div>
+            <div class="aqi-detail-item">
+              <span class="aqi-detail-label">NO₂</span>
+              <span class="aqi-detail-value" id="aqi-no2">-- μg/m³</span>
+            </div>
+          </div>
+        </div>
+        <!-- Thanh progress bar trực quan -->
+        <div class="aqi-bar-track">
+          <div class="aqi-bar-fill" id="aqi-bar-fill"></div>
+        </div>
+        <p class="aqi-advice" id="aqi-advice">
+          Đang tải dữ liệu chất lượng không khí...
+        </p>
+      </div>
+      <!-- /aqi-card -->
+
+      <!-- ══════════════════════════════════════════
+         FORECAST CARD (Nâng cao — GĐ 2 sẽ render)
+    ══════════════════════════════════════════ -->
+      <div class="glass forecast-card" id="forecast-card">
+        <h2 class="forecast-title">📅 Dự báo 5 ngày tới</h2>
+        <div class="forecast-grid" id="forecast-grid">
+          <!-- Mỗi item sẽ được tạo bằng JS, đây là mẫu tĩnh -->
+          <div class="forecast-item">
+            <p class="fc-day">Thứ 4</p>
+            <img
+              class="fc-icon"
+              src="https://openweathermap.org/img/wn/02d@2x.png"
+              alt=""
+            />
+            <p class="fc-temp-max">34°</p>
+            <p class="fc-temp-min">26°</p>
+          </div>
+          <div class="forecast-item">
+            <p class="fc-day">Thứ 5</p>
+            <img
+              class="fc-icon"
+              src="https://openweathermap.org/img/wn/10d@2x.png"
+              alt=""
+            />
+            <p class="fc-temp-max">29°</p>
+            <p class="fc-temp-min">24°</p>
+          </div>
+          <div class="forecast-item">
+            <p class="fc-day">Thứ 6</p>
+            <img
+              class="fc-icon"
+              src="https://openweathermap.org/img/wn/13d@2x.png"
+              alt=""
+            />
+            <p class="fc-temp-max">25°</p>
+            <p class="fc-temp-min">20°</p>
+          </div>
+          <div class="forecast-item">
+            <p class="fc-day">Thứ 7</p>
+            <img
+              class="fc-icon"
+              src="https://openweathermap.org/img/wn/01d@2x.png"
+              alt=""
+            />
+            <p class="fc-temp-max">31°</p>
+            <p class="fc-temp-min">23°</p>
+          </div>
+          <div class="forecast-item">
+            <p class="fc-day">CN</p>
+            <img
+              class="fc-icon"
+              src="https://openweathermap.org/img/wn/04d@2x.png"
+              alt=""
+            />
+            <p class="fc-temp-max">28°</p>
+            <p class="fc-temp-min">22°</p>
+          </div>
+        </div>
+      </div>
+      <!-- /forecast-card -->
+
+      <footer class="app-footer">
+        Dữ liệu từ <strong>OpenWeatherMap</strong> · Made with ☀️ Vanilla JS
+      </footer>
+    </main>
+    <!-- /app-container -->
+
+    <script src="app.js"></script>
+  </body>
+</html>
